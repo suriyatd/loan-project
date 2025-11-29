@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Take Loan</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/loan.css" />
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="logo"><a href="/">Loan Management</a></div>
+            <nav class="site-nav">
+                <a href="/" class="btn">Home</a>
+                <a href="/loan" class="btn">Take Loan</a>
+                <a href="/history" class="btn">Loan History</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1>Take Loan</h1>
+        <form id="loanForm">
+            <div class="row">
+                <label class="col">Name<br/><input id="name" name="name" required /></label>
+                <label class="col">Mobile<br/><input id="mobile" name="mobile" required /></label>
+            </div>
+
+            <div class="row">
+                <label class="col">Email<br/><input id="email" name="email" type="email" required /></label>
+                <label class="col">Scheme<br/>
+                    <!-- Scheme selector removed per request. Use URL params or hidden inputs to carry scheme details -->
+                    <div id="schemeDisplay" style="padding:6px 0">Scheme: <span id="schemeName">-</span> | Max: <span id="schemeMax">-</span> | Rate: <span id="schemeRate">-</span>%</div>
+                    <input type="hidden" id="scheme" name="scheme" value="" />
+                    <input type="hidden" id="maxAmount" name="maxAmount" value="0" />
+                    <input type="hidden" id="interestPercent" name="interestPercent" value="0" />
+                </label>
+            </div>
+
+            <div class="row">
+                <label class="col">Amount needed<br/><input id="amount" name="amount" type="number" required /></label>
+                <!-- <div class="col" style="align-self:center"><button type="button" id="calcBtn">Calculate EMI</button></div> -->
+            </div>
+
+            <div id="calcResult" style="margin-top:10px;font-weight:600;color:#333"></div>
+            <div id="formError" style="color:#c00;margin-top:8px"></div>
+
+            <div style="margin-top:12px"><button type="submit">Get Loan</button></div>
+        </form>
+    </div>
+    <script type="module" src="loan.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Loan History</title>
+    <link rel="stylesheet" href="/styles.css" />
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="logo"><a href="/">Loan Management</a></div>
+            <nav class="site-nav">
+                <a href="/" class="btn">Home</a>
+                <a href="/loan" class="btn">Take Loan</a>
+                <a href="/history" class="btn">Loan History</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1>Loan History</h1>
+        <div id="summary"></div>
+        <table id="loansTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Mobile</th>
+                    <th>Email</th>
+                    <th>Scheme</th>
+                    <th>Requested</th>
+                    <th>Interest%</th>
+                    <th>InterestAmt</th>
+                    <th>Total</th>
+                    <th>Monthly</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <!-- <nav class="nav">
+            <a href="/">Home</a>
+            <a href="/loan.html">Take Loan</a>
+        </nav> -->
+    </div>
+    <script src="/history.js"></script>
+</body>
+
+</html>

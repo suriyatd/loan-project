@@ -1,0 +1,218 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Loan Management - Home</title>
+    <link rel="stylesheet" href="styles.css" />
+
+    <style>
+        #wallet-container {
+            position: relative;
+            font-family: Arial, sans-serif;
+            margin-left: 10px;
+            /* Added margin */
+        }
+        
+        #networkButton {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            /* Adjusted padding to match other buttons */
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            /* Matched font size */
+            line-height: 1.5;
+            /* Ensure proper line height */
+        }
+        
+        #networkButton:hover {
+            background-color: #0056b3;
+        }
+        
+        #networkDropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            min-width: 150px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+            margin-top: 5px;
+        }
+        
+        #networkDropdown.hidden {
+            display: none;
+        }
+        
+        .network-option {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            border: none;
+            background: none;
+            text-align: left;
+            cursor: pointer;
+        }
+        /* This selector was changed to not conflict with the ID */
+        
+        .network-option:not(#switchNetworkBtn):hover {
+            background-color: #f4f4f4;
+        }
+        /* *
+         * HERE IS THE FIX 
+         * This targets the button by its ID and gives it a light blue color
+         *
+         */
+        
+        #switchNetworkBtn {
+            background-color: #e6f2ff;
+            /* Light Blue Background */
+            color: #007bff;
+            /* Darker Blue Text */
+            font-weight: bold;
+            border-radius: 4px;
+            /* Optional: adds rounded corners */
+            margin: 5px;
+            /* Optional: adds some spacing inside the dropdown */
+            width: calc(100% - 10px);
+            /* Adjust width to account for margin */
+            text-align: center;
+            /* Center the text */
+        }
+        
+        #switchNetworkBtn:hover {
+            background-color: #d1e7ff;
+            /* Slightly darker blue on hover */
+        }
+        /* *
+         * END OF FIX 
+         *
+         */
+        /* Make auth buttons align nicely */
+        
+        .auth-buttons {
+            display: flex;
+            align-items: center;
+        }
+        
+        .username-text {
+            margin-right: 10px;
+            /* Add spacing for username */
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="logo"><a href="/">Loan Management</a></div>
+            <nav class="site-nav">
+                <a href="/" class="btn">Home</a>
+                <a href="/loan" class="btn">Take Loan</a>
+                <a href="/history" class="btn">Loan History</a>
+                <a href="/playgrounds" class="btn" id="playgroundsBtn">Playgrounds</a>
+                <div class="auth-buttons">
+                    <a href="#" id="loginBtnHeader" class="btn loginBtn">Log in</a>
+                    <a href="#" id="signupBtnHeader" class="btn signupBtn">Sign up</a>
+
+                    <span id="userDisplay" style="display: none;">
+                        <span id="usernameText" class="username-text"></span>
+                    <a href="#" id="logoutBtn" class="btn">Logout</a>
+                    </span>
+
+                    <div id="wallet-container" style="display: none;">
+                        <div id="networkDropdown" class="hidden">
+                            <button class="network-option" id="switchNetworkBtn">Switch Network</button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div id="signupPopup" class="popup">
+        <div class="popup-content">
+            <h3>Sign Up</h3>
+            <form id="signupForm" onsubmit="return false;">
+                <input type="text" id="suUsername" placeholder="Username" required>
+                <input type="password" id="suPassword" placeholder="Password" required>
+                <input type="text" id="suFirstName" placeholder="First Name" required>
+                <input type="text" id="suLastName" placeholder="Last Name" required>
+                <input type="email" id="suEmail" placeholder="Email" required>
+                <button type="submit" id="submitSignup">Sign Up</button>
+                <button type="button" onclick="closePopup('signupPopup')">Close</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="loginPopup" class="popup">
+        <div class="popup-content">
+            <h3>Login</h3>
+            <form id="loginForm" onsubmit="return false;">
+                <input type="text" id="liUsername" placeholder="Username" required>
+                <input type="email" id="liEmail" placeholder="Email" required>
+                <input type="password" id="liPassword" placeholder="Password" required>
+                <button type="submit" id="submitLogin">Login</button>
+
+            </form>
+
+            <div class="wallet-connect-area" style="text-align: center; margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px;">
+                <p style="margin: 0 0 10px 0; font-size: 0.9em; color: #555;">Or</p>
+
+                <button type="button" id="connectWalletBtn" style="width: 100%; padding: 10px; background: #0256b9; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 1em;">
+                    Connect Wallet
+                </button>
+                <button type="button" onclick="closePopup('loginPopup')">Close</button>
+                <div id="walletDisplay" style="display: none; margin-top: 10px; color: #333; font-size: 0.9em; word-wrap: break-word;">
+                    Connected: <strong id="walletAddress" style="color: #0256b9;"></strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>Loan Schemes</h1>
+
+        <div class="scheme" data-scheme="Scheme 1" data-max="100000" data-rate="5">
+            <h2>Scheme 1</h2>
+            <p>Max: 1,00,000 | Interest: 5% / year</p>
+            <label>Amount needed: <input type="number" class="amount" value="" /></label>
+            <div class="result"></div>
+            <button class="calc">Calculate EMI</button>
+            <button class="avail">Avail Loan</button>
+        </div>
+
+        <div class="scheme" data-scheme="Scheme 2" data-max="200000" data-rate="6">
+            <h2>Scheme 2</h2>
+            <p>Max: 2,00,000 | Interest: 6% / year</p>
+            <label>Amount needed: <input type="number" class="amount" value="" /></label>
+            <div class="result"></div>
+            <button class="calc">Calculate EMI</button>
+            <button class="avail">Avail Loan</button>
+        </div>
+
+        <div class="scheme" data-scheme="Scheme 3" data-max="300000" data-rate="7">
+            <h2>Scheme 3</h2>
+            <p>Max: 3,00,000 | Interest: 7% / year</p>
+            <label>Amount needed: <input type="number" class="amount" value="" /></label>
+            <div class="result"></div>
+            <button class="calc">Calculate EMI</button>
+            <button class="avail">Avail Loan</button>
+        </div>
+
+
+    </div>
+
+    <script type="module" src="index.js"></script>
+    <div id="modal-root"></div>
+</body>
+
+</html>

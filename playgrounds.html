@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Loan Management - Playgrounds</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Ethers (for external wallet deployments) -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+
+    <style>
+         :root {
+            --bg: #ffffff;
+            --card: #f6f8fa;
+            --muted: #6e7681;
+            --text: #24292f;
+            --primary: #0366d6;
+            --danger: #ff5b5b;
+            --success: #22c55e;
+            --warn: #f59e0b;
+            --border: #d0d7de;
+        }
+        
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Inter, system-ui, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+        
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+            background: #f6f8fa;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .brand {
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        
+        .nav .btn {
+            margin-left: 10px;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            cursor: pointer;
+            border: 0;
+        }
+        
+        .btn.secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        
+        .btn.danger {
+            background: var(--danger);
+        }
+        
+        .btn.warn {
+            background: var(--warn);
+            color: #111;
+        }
+        
+        .btn.ghost {
+            background: transparent;
+            color: var(--text);
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 20px auto;
+            padding: 0 16px;
+        }
+        
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .grid {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .grid.cols-1 {
+            grid-template-columns: 1fr;
+        }
+        
+        .grid.cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .grid.cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        label {
+            font-size: 12px;
+            color: var(--muted);
+            display: block;
+            margin-bottom: 6px;
+        }
+        
+        input,
+        select,
+        textarea {
+            width: 100%;
+            background: #ffffff;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+        
+        .muted {
+            color: var(--muted);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 12px;
+            background: #f3f5f7;
+            color: #57606a;
+            border: 1px solid var(--border);
+        }
+        
+        .badge.warn {
+            background: #fff8c5;
+            color: #9e6500;
+            border-color: #eac54f;
+        }
+        
+        .badge.ok {
+            background: #dafbe1;
+            color: #0f6e13;
+            border-color: #26a641;
+        }
+        
+        .badge.draft {
+            background: #f0e4ff;
+            color: #6639ba;
+            border-color: #d98ef8;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th,
+        .table td {
+            text-align: left;
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .table tr:hover {
+            background: #f6f8fa;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .tab {
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: transparent;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            color: var(--text);
+        }
+        
+        .tab.active {
+            background: #f6f8fa;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+        
+        .modal {
+            width: min(600px, 92vw);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+        }
+        
+        a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="app-header">
+        <div class="brand">Loan Management</div>
+        <nav class="nav">
+            <a id="nav-home" href="/" class="btn secondary">Home</a>
+            <a id="nav-playgrounds" href="#/playgrounds" class="btn">Playgrounds</a>
+        </nav>
+    </header>
+
+    <main id="app"></main>
+    <div id="modal-root"></div>
+
+    <script>
+        // API base: ?api=http://localhost:4001 OR window.PLAYGROUND_API_BASE OR same-origin
+        const API_BASE = new URLSearchParams(location.search).get('api') || window.PLAYGROUND_API_BASE || location.origin;
+
+        async function http(method, url, data) {
+            const res = await fetch(API_BASE + url, {
+                method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: data ? JSON.stringify(data) : undefined
+            });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                throw new Error(err.error || res.statusText);
+            }
+            return res.json();
+        }
+
+        const api = {
+            getNetworks: () => http('GET', '/api/networks'),
+            getPlaygrounds: () => http('GET', '/api/playgrounds'),
+            createPlayground: (payload) => http('POST', '/api/playgrounds', payload),
+            deletePlayground: (id) => http('DELETE', `/api/playgrounds/${id}`),
+            getPlayground: (id) => http('GET', `/api/playgrounds/${id}`),
+
+            getWallets: (playgroundId) => http('GET', `/api/playgrounds/${playgroundId}/wallets`),
+            createCustodialWallet: (playgroundId, networkKey) =>
+                http('POST', `/api/playgrounds/${playgroundId}/wallets`, {
+                    networkKey
+                }),
+            connectExternalWallet: (playgroundId, address, networkKey, label) =>
+                http('POST', `/api/playgrounds/${playgroundId}/wallets/external`, {
+                    address,
+                    networkKey,
+                    label
+                }),
+            deleteWallet: (id) => http('DELETE', `/api/wallets/${id}`),
+
+            getTokens: (playgroundId) => http('GET', `/api/playgrounds/${playgroundId}/tokens`),
+            createToken: (playgroundId, token) => http('POST', `/api/playgrounds/${playgroundId}/tokens`, token),
+            getToken: (id) => http('GET', `/api/tokens/${id}`),
+            deployTokenCustodial: (id) => http('POST', `/api/tokens/${id}/deploy`),
+            markDeployed: (id, payload) => http('POST', `/api/tokens/${id}/markDeployed`, payload),
+        };
+
+        // Simple hash router
+        const routes = {};
+
+        function route(path, cb) {
+            routes[path] = cb;
+        }
+
+        function navigate(path) {
+            window.location.hash = path;
+        }
+
+        function startRouter() {
+            window.addEventListener('hashchange', render);
+            if (!window.location.hash) window.location.hash = '#/playgrounds';
+            render();
+        }
+
+        function parseHash() {
+            const hash = window.location.hash || '#/';
+            const [path, query] = hash.slice(1).split('?');
+            return {
+                path: '#' + path,
+                query
+            };
+        }
+        async function render() {
+            const app = document.getElementById('app');
+            const {
+                path
+            } = parseHash();
+
+            if (path.startsWith('#/playgrounds/')) {
+                const id = path.split('/')[2];
+                const cb = routes['#/playgrounds/:id'];
+                if (cb) return cb(app, id);
+            }
+
+            const cb = routes[path] || routes['#/404'];
+            cb && cb(app);
+        }
+
+        // Modal
+        function openModal(contentHtml, {
+            onClose
+        } = {}) {
+            const root = document.getElementById('modal-root');
+            const backdrop = document.createElement('div');
+            backdrop.className = 'modal-backdrop';
+            backdrop.innerHTML = `<div class="modal">${contentHtml}</div>`;
+            root.appendChild(backdrop);
+
+            function close() {
+                if (backdrop.parentElement) root.removeChild(backdrop);
+                onClose && onClose();
+            }
+            backdrop.addEventListener('click', (e) => {
+                if (e.target === backdrop) close();
+            });
+            return {
+                close,
+                el: backdrop.querySelector('.modal'),
+                backdrop
+            };
+        }
+
+        // Utilities
+        function formatDate(dt) {
+            try {
+                return new Date(dt).toLocaleString();
+            } catch {
+                return dt;
+            }
+        }
+
+        function byId(el, sel) {
+            return el.querySelector(sel);
+        }
+
+        function badge(status) {
+            const cls = status === 'DRAFT' ? 'draft' : status === 'DEPLOYED' ? 'ok' : 'warn';
+            return `<span class="badge ${cls}">${status}</span>`;
+        }
+
+        function explorerFor(chainId, address) {
+            if (!address) return '#';
+            if (chainId === 11155111) return `https://sepolia.etherscan.io/address/${address}`;
+            if (chainId === 97) return `https://testnet.bscscan.com/address/${address}`;
+            return '#';
+        }
+
+        // Views
+        async function PlaygroundsListView(el) {
+            el.innerHTML = `
+        <div class="container">
+          <div class="header-row">
+            <h2>Playgrounds</h2>
+            <button class="btn" id="btn-new">Create Playground</button>
+          </div>
+          <div id="pg-list"></div>
+        </div>
+      `;
+            const pgList = byId(el, '#pg-list');
+
+            function renderRows(items) {
+                if (!items.length) {
+                    pgList.innerHTML = `<div class="card">No playgrounds yet. Create one to get started.</div>`;
+                    return;
+                }
+                pgList.innerHTML = items.map(p => `
+          <div class="card">
+            <div class="row" style="justify-content: space-between;">
+              <div>
+                <div style="font-weight:600">${p.name}</div>
+                <div class="row" style="gap:8px; margin-top:6px;">
+                  <span class="badge">${(p.mode||'').toUpperCase()}</span>
+                  <span class="muted">${p.description || ''}</span>
+                </div>
+              </div>
+              <div class="row">
+                <button class="btn secondary" data-open="${p.id}">Open</button>
+                <button class="btn danger" data-del="${p.id}">Delete</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+            }
+
+            async function load() {
+                const data = await api.getPlaygrounds();
+                renderRows(data);
+            }
+
+            byId(el, '#btn-new').addEventListener('click', () => {
+                const {
+                    el: modalEl,
+                    close
+                } = openModal(`
+          <h3>Create Playground</h3>
+          <div class="grid cols-1">
+            <div>
+              <label>Name</label>
+              <input id="pg-name" placeholder="e.g., Demo" />
+            </div>
+            <div>
+              <label>Mode</label>
+              <select id="pg-mode">
+                <option value="testnet">Testnet</option>
+                <option value="mainnet">Mainnet</option>
+              </select>
+            </div>
+            <div>
+              <label>Description</label>
+              <textarea id="pg-desc" rows="3" placeholder="Optional"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn secondary" id="cancel">Cancel</button>
+            <button class="btn" id="create">Create</button>
+          </div>
+        `);
+
+                byId(modalEl, '#cancel').onclick = close;
+                byId(modalEl, '#create').onclick = async() => {
+                    const name = byId(modalEl, '#pg-name').value.trim();
+                    const mode = byId(modalEl, '#pg-mode').value;
+                    const description = byId(modalEl, '#pg-desc').value.trim();
+                    if (!name) {
+                        alert('Name required');
+                        return;
+                    }
+                    await api.createPlayground({
+                        name,
+                        mode,
+                        description
+                    });
+                    close();
+                    await load();
+                };
+            });
+
+            pgList.addEventListener('click', async(e) => {
+                const openId = e.target.dataset.open;
+                const delId = e.target.dataset.del;
+                if (openId) navigate(`#/playgrounds/${openId}`);
+                if (delId) {
+                    if (confirm('Delete this playground?')) {
+                        await api.deletePlayground(delId);
+                        await load();
+                    }
+                }
+            });
+
+            await load();
+        }
+
+        async function PlaygroundDetailView(el, id) {
+            el.innerHTML = `<div class="container" id="pg-root"></div>`;
+            const root = byId(el, '#pg-root');
+
+            let state = {
+                pg: null,
+                networks: [],
+                selectedNetwork: null,
+                wallets: [],
+                tokens: [],
+                activeTab: 'network'
+            };
+
+            async function loadAll() {
+                const [pg, nets, wallets, tokens] = await Promise.all([
+                    api.getPlayground(id),
+                    api.getNetworks().catch(() => []),
+                    api.getWallets(id),
+                    api.getTokens(id)
+                ]);
+                state.pg = pg;
+                state.networks = (nets || []).filter(n => state.pg.mode === 'testnet' ? n.environment === 'TESTNET' : n.environment === 'MAINNET');
+
+                // Fallback networks if API not ready
+                if (!state.networks.length) {
+                    state.networks = [{
+                        key: 'ethereum-sepolia',
+                        name: 'Ethereum Sepolia',
+                        chain_type: 'EVM',
+                        symbol: 'ETH',
+                        chain_id: 11155111,
+                        rpc_url: 'https://eth-sepolia.g.alchemy.com/v2/demo',
+                        environment: 'TESTNET'
+                    }, {
+                        key: 'bnb-testnet',
+                        name: 'BNB Smart Chain Testnet',
+                        chain_type: 'EVM',
+                        symbol: 'tBNB',
+                        chain_id: 97,
+                        rpc_url: 'https://bsc-testnet-rpc.publicnode.com',
+                        environment: 'TESTNET'
+                    }, ].filter(n => state.pg.mode === 'testnet');
+                }
+
+                state.selectedNetwork = state.selectedNetwork || state.networks[0];
+                state.wallets = wallets || [];
+                // Try to fetch on-chain supply for deployed tokens (best-effort)
+                state.tokens = tokens || [];
+                await Promise.all((state.tokens || []).map(async(t) => {
+                    if (t.contract_address) {
+                        try {
+                            const s = await fetchOnchainSupply(t.contract_address, state.selectedNetwork);
+                            t.onchain_supply = s;
+                        } catch (e) {
+                            // ignore; leave onchain_supply undefined
+                            console.warn('onchain supply fetch failed', e);
+                        }
+                    }
+                }));
+                render();
+            }
+
+            function render() {
+                root.innerHTML = `
+          <div class="header-row">
+            <div>
+              <h2>${state.pg.name}</h2>
+              <div class="row" style="margin-top:4px;">
+                <span class="badge">${(state.pg.mode||'').toUpperCase()}</span>
+              </div>
+            </div>
+            <div class="row">
+              <label>Network</label>
+              <select id="network-select">
+                ${state.networks.map(n => `<option value="${n.key}" ${n.key===state.selectedNetwork.key?'selected':''}>${n.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="grid cols-3">
+              <div>
+                <label>Network</label>
+                <div>${state.selectedNetwork.name}</div>
+              </div>
+              <div>
+                <label>Chain Type</label>
+                <div>${state.selectedNetwork.chain_type}</div>
+              </div>
+              <div>
+                <label>Environment</label>
+                <div>${state.selectedNetwork.environment}</div>
+              </div>
+              <div>
+                <label>Chain ID</label>
+                <div>${state.selectedNetwork.chain_id}</div>
+              </div>
+              <div>
+                <label>Symbol</label>
+                <div>${state.selectedNetwork.symbol}</div>
+              </div>
+              <div>
+                <label>RPC URL</label>
+                <div style="overflow-wrap:anywhere">${state.selectedNetwork.rpc_url}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab ${state.activeTab==='network'?'active':''}" data-tab="network">Network</button>
+            <button class="tab ${state.activeTab==='wallets'?'active':''}" data-tab="wallets">Wallets</button>
+            <button class="tab ${state.activeTab==='tokens'?'active':''}" data-tab="tokens">Tokens</button>
+          </div>
+
+          <div id="tab-content"></div>
+        `;
+
+        root.querySelectorAll('.tab').forEach(btn => {
+          btn.onclick = () => { state.activeTab = btn.dataset.tab; renderTab(); };
+        });
+
+        byId(root, '#network-select').onchange = (e) => {
+          const k = e.target.value;
+          state.selectedNetwork = state.networks.find(n => n.key === k) || state.selectedNetwork;
+          render();
+        };
+
+        renderTab();
+      }
+
+      function renderTab() {
+        const tabEl = byId(root, '#tab-content');
+
+        if (state.activeTab === 'network') {
+          tabEl.innerHTML = `
+            <div class="card">
+              <h3>Network Details</h3>
+              <div style="margin-top:6px; line-height:1.8;">
+                <div>${state.selectedNetwork.name}</div>
+                <div>${state.selectedNetwork.symbol} (${state.selectedNetwork.chain_type})</div>
+                <div>Chain ID: ${state.selectedNetwork.chain_id}</div>
+                <div>Symbol: ${state.selectedNetwork.symbol}</div>
+                <div>RPC URL: <span style="overflow-wrap:anywhere">${state.selectedNetwork.rpc_url}</span></div>
+                <div>${state.selectedNetwork.environment}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        if (state.activeTab === 'wallets') {
+          tabEl.innerHTML = `
+            <div class="card">
+              <div class="row" style="justify-content: space-between;">
+                <h3>Wallets</h3>
+                <div class="row">
+                  <button class="btn" id="btn-gen-custodial">Generate Custodial Wallet</button>
+                  <button class="btn secondary" id="btn-connect-external">Connect External Wallet</button>
+                </div>
+              </div>
+              <div style="margin-top:10px">
+                <h4>Connected (Network: ${state.selectedNetwork.name})</h4>
+                ${state.wallets.length ? `
+                  <table class="table">
+                    <thead>
+                      <tr><th>Type</th><th>Address</th><th>Network</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                      ${state.wallets.map(w => `
+                        <tr>
+                          <td>${w.type}</td>
+                          <td style="overflow-wrap:anywhere">${w.address}</td>
+                          <td>${w.network_key}</td>
+                          <td><button class="btn secondary" data-del-wallet="${w.id}">Delete</button></td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                `: `<div class="card">No wallets yet.</div>`}
+              </div>
+            </div>
+          `;
+
+          byId(tabEl, '#btn-gen-custodial').onclick = async () => {
+            const w = await api.createCustodialWallet(state.pg.id, state.selectedNetwork.key);
+            state.wallets.unshift(w);
+            renderTab();
+          };
+
+          byId(tabEl, '#btn-connect-external').onclick = async () => {
+            const result = await connectExternalWalletViaReown(state.selectedNetwork);
+            if (result?.address) {
+              const saved = await api.connectExternalWallet(state.pg.id, result.address, state.selectedNetwork.key, 'External Wallet');
+              state.wallets.unshift(saved);
+              renderTab();
+            }
+          };
+
+          tabEl.addEventListener('click', async (e) => {
+            const id = e.target.dataset.delWallet;
+            if (id) {
+              if (confirm('Delete wallet?')) {
+                await api.deleteWallet(id);
+                state.wallets = state.wallets.filter(w => String(w.id) !== String(id));
+                renderTab();
+              }
+            }
+          });
+        }
+
+  if (state.activeTab === 'tokens') {
+          tabEl.innerHTML = `
+            <div class="card">
+              <div class="row" style="justify-content: space-between; align-items:center">
+                <h3>Tokens</h3>
+                <button class="btn" id="btn-create-token">Create Token</button>
+              </div>
+              ${!state.tokens.length ? `<div class="card">No tokens created yet.</div>` : `
+              <table class="table">
+                <thead>
+                  <tr><th>Name</th><th>Symbol</th><th>Status</th><th>Supply</th><th>Network</th><th>Owner</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                  ${state.tokens.map(t => `
+                    <tr>
+                      <td>${t.name}</td>
+                      <td>${t.symbol}</td>
+                      <td>${badge(t.status)}</td>
+                      <td>${t.onchain_supply || t.initial_supply}</td>
+                      <td>${t.network_key}</td>
+                      <td style="max-width:260px; overflow-wrap:anywhere">${getWalletAddress(t.owner_wallet_id)}</td>
+                      <td class="row">
+                        <button class="btn secondary" data-details="${t.id}" title="View Details">i</button>
+                        ${
+                          t.status==='DRAFT'
+                          ? `<button class="btn" data-deploy="${t.id}">Deploy</button>`
+                          : `<a class="btn secondary" href="${explorerFor(t.chain_id, t.contract_address)}" target="_blank">Explorer</a>`
+                        }
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>`}
+            </div>
+          `;
+
+          function getWalletAddress(walletId) {
+            const w = state.wallets.find(w => String(w.id) === String(walletId));
+            return w?.address || '';
+          }
+
+          byId(tabEl, '#btn-create-token').onclick = () => openCreateTokenModal();
+
+          tabEl.addEventListener('click', async (e) => {
+            const detailsId = e.target.dataset.details;
+            const deployId = e.target.dataset.deploy;
+            if (detailsId) {
+              const token = await api.getToken(detailsId);
+              openTokenDetailsModal(token);
+            }
+            if (deployId) {
+              const token = state.tokens.find(t => String(t.id) === String(deployId));
+              openDeployConfirmModal(token);
+            }
+          });
+
+          function openCreateTokenModal() {
+            const walletsForNetwork = state.wallets.filter(w => w.network_key === state.selectedNetwork.key);
+            const { el: m1, close: close1 } = openModal(`
+              <h3>Create New Token</h3>
+              <div class="grid cols-2">
+                <div><label>Token Name</label><input id="tok-name" placeholder="R coin"/></div>
+                <div><label>Symbol</label><input id="tok-symbol" placeholder="RS" maxlength="16"/></div>
+                <div><label>Decimals</label><input id="tok-decimals" type="number" value="18" min="0" max="36"/></div>
+                <div><label>Initial Supply</label><input id="tok-supply" placeholder="1000000"/></div>
+                <div class="grid cols-1" style="grid-column: 1 / -1;">
+                  <label>Description</label><textarea id="tok-desc" rows="3" placeholder="Optional"></textarea>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button class="btn secondary" id="cancel">Cancel</button>
+                <button class="btn" id="next">Next</button>
+              </div>
+            `);
+
+            byId(m1, '#cancel').onclick = close1;
+            byId(m1, '#next').onclick = () => {
+              const name = byId(m1, '#tok-name').value.trim();
+              const symbol = byId(m1, '#tok-symbol').value.trim();
+              const decimals = Number(byId(m1, '#tok-decimals').value);
+              const initial_supply = byId(m1, '#tok-supply').value.trim().replace(/,/g,'');
+              const description = byId(m1, '#tok-desc').value.trim();
+              if (!name || !symbol || !initial_supply) { alert('Fill required fields'); return; }
+              close1();
+
+              const { el: m2, close: close2 } = openModal(`
+                <h3>Confirm Token</h3>
+                <div class="card">
+                  <div><strong>Playground:</strong> ${state.pg.name}</div>
+                  <div><strong>Network:</strong> ${state.selectedNetwork.name}</div>
+                  <div style="margin-top:8px">
+                    <label>Owner/Deployer Wallet</label>
+                    <select id="owner-wallet">
+                      ${walletsForNetwork.length ? walletsForNetwork.map(w => `<option value="${w.id}">${w.type} - ${w.address}</option>`).join('') : '<option value="">No wallets connected for this network</option>'}
+                    </select>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button class="btn secondary" id="back">Cancel</button>
+                  <button class="btn" id="create">Create</button>
+                </div>
+              `);
+
+              byId(m2, '#back').onclick = close2;
+              byId(m2, '#create').onclick = async () => {
+                const ownerWalletId = byId(m2, '#owner-wallet').value;
+                if (!ownerWalletId) { alert('Please select a wallet'); return; }
+                const token = await api.createToken(state.pg.id, {
+                  name, symbol, decimals, initialSupply: initial_supply,
+                  description, networkKey: state.selectedNetwork.key, ownerWalletId: Number(ownerWalletId)
+                });
+                state.tokens.unshift(token);
+                close2();
+                renderTab();
+              };
+            };
+          }
+
+          function openTokenDetailsModal(token) {
+            const wallet = state.wallets.find(w => String(w.id) === String(token.owner_wallet_id));
+            const created = formatDate(token.created_at);
+            const updated = formatDate(token.updated_at);
+            const { el: m, close } = openModal(`
+              <h3>Token Name Details</h3>
+              <div class="card">
+                <div style="display:flex; justify-content:space-between;">
+                  <div><strong>Token name:</strong> ${token.name}</div>
+                  <div>${badge(token.status)}</div>
+                </div>
+                <div style="margin-top:10px">
+                  <h4>Token Information:</h4>
+                  <div>Symbol: ${token.symbol}</div>
+                  <div>Decimals: ${token.decimals}</div>
+                  <div>Initial Supply: ${token.initial_supply}</div>
+                  <div>Standard: ERC20</div>
+                </div>
+                <div style="margin-top:10px">
+                  <h4>Deployment Information:</h4>
+                  <div>Network: ${token.network_key === 'ethereum-sepolia' ? 'Ethereum Sepolia' : token.network_key}</div>
+                  <div>${token.chain_id === 11155111 ? 'ETH TESTNET' : token.chain_id === 97 ? 'BNB TESTNET' : ''}</div>
+                  <div>Owner/Deployer Wallet: ${wallet?.address || ''}</div>
+                  ${token.contract_address ? `<div>Contract: ${token.contract_address}</div>` : ''}
+                  ${token.deployed_tx_hash ? `<div>Tx: ${token.deployed_tx_hash}</div>` : ''}
+                </div>
+                <div style="margin-top:10px">
+                  <h4>Timeline</h4>
+                  <div>Created: ${created}</div>
+                  <div>Last Updated: ${updated}</div>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <span></span>
+                <button class="btn secondary" id="close">Close</button>
+              </div>
+            `);
+            byId(m, '#close').onclick = close;
+          }
+
+          function openDeployConfirmModal(token) {
+            const wallet = state.wallets.find(w => String(w.id) === String(token.owner_wallet_id));
+            const { el: m, close } = openModal(`
+              <h3>Deploy Token to Blockchain?</h3>
+              <div class="card">
+                <div>Token Name: ${token.name}</div>
+                <div>Symbol: ${token.symbol}</div>
+                <div>Initial Supply: ${token.initial_supply}</div>
+                <div>Network: ${state.selectedNetwork.name}</div>
+                <div class="row" style="margin-top:8px; color:#fbbf24">⚠️ Warning: This action cannot be undone. Once deployed, the token will be on the blockchain permanently.</div>
+              </div>
+              <div class="modal-footer">
+                <button class="btn secondary" id="cancel">Cancel</button>
+                <button class="btn warn" id="yes">Yes, Deploy Token</button>
+              </div>
+            `);
+
+            byId(m, '#cancel').onclick = close;
+            byId(m, '#yes').onclick = async () => {
+              try {
+                if (wallet.type === 'CUSTODIAL') {
+                  await api.deployTokenCustodial(token.id);
+                  await loadAll();
+                  close();
+                } else {
+                  const res = await deployWithExternalWallet(token, state.selectedNetwork);
+                  if (res?.contractAddress && res?.txHash) {
+                    await api.markDeployed(token.id, res);
+                    await loadAll();
+                  }
+                  close();
+                }
+              } catch (e) {
+                alert('Deploy failed: ' + e.message);
+              }
+            };
+          }
+        }
+      }
+
+      // Reown/External wallet connect
+      async function connectExternalWalletViaReown(network) {
+        // If your loan app exposes a Reown API, call it here (example):
+        // if (window.reown?.openModal && window.reown?.getProvider) {
+        //   await window.reown.openModal();
+        //   const provider = await window.reown.getProvider();
+        //   const accounts = await provider.request({ method: 'eth_requestAccounts' });
+        //   await ensureChain(provider, network);
+        //   return { address: accounts[0], provider };
+        // }
+
+        // Fallback: use EIP-1193 (MetaMask/Injected)
+        const provider = window.ethereum;
+        if (!provider) {
+          alert('No wallet provider found. Ensure Reown/Web3Modal or MetaMask is available.');
+          return null;
+        }
+        await ensureChain(provider, network);
+        const accounts = await provider.request({ method: 'eth_requestAccounts' });
+        return { address: accounts[0], provider };
+      }
+
+      async function ensureChain(provider, network) {
+        const chainIdHex = '0x' + Number(network.chain_id).toString(16);
+        try {
+          const cur = await provider.request({ method: 'eth_chainId' });
+          if (cur !== chainIdHex) {
+            await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: chainIdHex }] });
+          }
+        } catch (e) {
+          try {
+            await provider.request({
+              method: 'wallet_addEthereumChain',
+              params: [{
+                chainId: chainIdHex,
+                chainName: network.name,
+                nativeCurrency: { name: network.symbol, symbol: network.symbol, decimals: 18 },
+                rpcUrls: [network.rpc_url]
+              }]
+            });
+          } catch (e2) {
+            console.warn('add/switch chain failed', e2);
+          }
+        }
+      }
+
+      async function deployWithExternalWallet(token, network) {
+        const injected = window.ethereum;
+        if (!injected) {
+          alert('No wallet provider found. Ensure Reown is connected.');
+          return null;
+        }
+        await ensureChain(injected, network);
+
+        const provider = new ethers.BrowserProvider(injected);
+        const signer = await provider.getSigner();
+
+        // Fetch artifact (ensure your server serves this path)
+        const res = await fetch(API_BASE + '/artifact/PlaygroundToken.json').catch(() => null);
+        if (!res || !res.ok) {
+          alert('Artifact not available at /artifact/PlaygroundToken.json');
+          return null;
+        }
+        const artifact = await res.json();
+
+        // Validate and normalize bytecode: require a hex string and even length
+        let bytecode = artifact.bytecode || '';
+        // ensure 0x prefix
+        if (!bytecode.startsWith('0x')) bytecode = '0x' + bytecode;
+        // must be hex and reasonably long
+        if (!/^0x[0-9a-fA-F]+$/.test(bytecode) || bytecode.length < 10) {
+          alert('Invalid artifact bytecode. Please recompile the contract and upload a valid artifact.');
+          return null;
+        }
+        // must be even number of hex chars (bytes)
+        if (((bytecode.length - 2) % 2) !== 0) {
+          alert('Artifact bytecode has odd length — recompile the contract.');
+          return null;
+        }
+
+        const decimals = BigInt(token.decimals);
+        const base = BigInt(10) ** decimals;
+        const supplyUnits = BigInt(String(token.initial_supply).replace(/,/g, '')) * base;
+
+        try {
+          const factory = new ethers.ContractFactory(artifact.abi, bytecode, signer);
+          const contract = await factory.deploy(token.name, token.symbol, Number(token.decimals), supplyUnits, await signer.getAddress());
+          await contract.waitForDeployment();
+
+          const contractAddress = await contract.getAddress();
+          const txHash = contract.deploymentTransaction()?.hash;
+
+          return { contractAddress, txHash };
+        } catch (e) {
+          console.error('Deploy error:', e);
+          throw new Error('Deploy failed: ' + (e.message || 'Unknown error'));
+        }
+      }
+
+      // Helper: fetch on-chain totalSupply and return human-readable units
+      async function fetchOnchainSupply(contractAddress, network) {
+        try {
+          if (!contractAddress || contractAddress === '0x') {
+            throw new Error('Invalid contract address');
+          }
+          const provider = new ethers.JsonRpcProvider(network.rpc_url, network.chain_id);
+          const abi = [
+            { "inputs": [], "name": "decimals", "outputs": [{ "internalType": "uint8", "name": "", "type": "uint8" }], "stateMutability": "view", "type": "function" },
+            { "inputs": [], "name": "totalSupply", "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }], "stateMutability": "view", "type": "function" }
+          ];
+          const contract = new ethers.Contract(contractAddress, abi, provider);
+          const [decimals, supply] = await Promise.all([contract.decimals(), contract.totalSupply()]);
+          // supply is BigNumber/BigInt; convert to human-readable string
+          const dec = Number(decimals);
+          const s = BigInt(supply.toString());
+          const base = BigInt(10) ** BigInt(dec);
+          const whole = s / base;
+          const remainder = s % base;
+          // Format: show whole part and comma group
+          const wholeStr = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+          if (remainder === 0n) return wholeStr;
+          // show fractional up to 6 decimals
+          const frac = (remainder * 10n ** 6n) / base;
+          const fracStr = frac.toString().padStart(6, '0').replace(/0+$/, '');
+          return `${wholeStr}.${fracStr}`;
+        } catch (e) {
+          console.warn('fetchOnchainSupply failed for', contractAddress, e.message);
+          throw e;
+        }
+      }
+
+      await loadAll();
+    }
+
+    // Routes
+    route('#/playgrounds', (el) => PlaygroundsListView(el));
+    route('#/playgrounds/:id', (el, id) => PlaygroundDetailView(el, id));
+    route('#/404', (el) => el.innerHTML = `<div class="container"><div class="card">Not found</div></div>`);
+    startRouter();
+
+    // Header nav: ensure clicking the Playgrounds button always navigates/re-renders
+    (function bindHeaderNav() {
+      const btn = document.getElementById('nav-playgrounds');
+      if (!btn) return;
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        navigate('#/playgrounds');
+      });
+    })();
+    </script>
+</body>
+
+</html>
